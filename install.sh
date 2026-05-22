@@ -186,6 +186,36 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 command -v claude >/dev/null 2>&1 && ok "Claude Code installed"
 
+# ── Printing-Press CLIs ──────────────────────────────────────
+# Generated Go CLIs for everyday ops (Trello today; more later). The
+# printing-press generator produces one git repo per CLI, each a private
+# Lola-Stories repo named <cli>-pp-cli. Runs after gh auth so the private
+# clones succeed first try.
+say "Setting up printing-press CLIs"
+
+# (a) Generator binary (idempotent: go install rebuilds if newer)
+if ! command -v printing-press >/dev/null 2>&1; then
+  go install github.com/mvanhorn/cli-printing-press/v4/cmd/printing-press@latest
+fi
+
+# (b) Generator source clone (for the /printing-press skill family)
+CLI_PP_DIR="$HOME/software-dev/cli-printing-press"
+if [[ ! -d "$CLI_PP_DIR/.git" ]]; then
+  git clone git@github.com:mvanhorn/cli-printing-press.git "$CLI_PP_DIR"
+fi
+
+# (c) Clone + build the CLIs we use. Each lands in
+#     ~/printing-press/library/<cli>. Extend the list as we add more.
+mkdir -p "$HOME/printing-press/library"
+for cli in trello; do
+  dest="$HOME/printing-press/library/$cli"
+  if [[ ! -d "$dest/.git" ]]; then
+    git clone "git@github.com:Lola-Stories/${cli}-pp-cli.git" "$dest"
+  fi
+  ( cd "$dest" && go build -o "${cli}-pp-cli" "./cmd/${cli}-pp-cli" )
+  ok "Built ${cli}-pp-cli"
+done
+
 # ── Done ─────────────────────────────────────────────────────
 cat <<EOF
 
