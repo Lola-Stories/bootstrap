@@ -224,6 +224,17 @@ if [[ ! -d "$LOLA_DIR/.git" ]]; then
 fi
 ok "lola-stories cloned"
 
+# ── lola-stories: deps + Prisma client ───────────────────────
+# Both are schema/lockfile-driven and need no Infisical secrets, so they
+# are safe in an unattended bootstrap. They also defuse a DX papercut:
+# a fresh checkout's apps/api tsc fails until the Prisma client exists.
+say "Installing pnpm workspace deps"
+( cd "$LOLA_DIR" && pnpm install --frozen-lockfile )
+
+say "Generating Prisma client"
+( cd "$LOLA_DIR/apps/api" && pnpm prisma generate )
+ok "lola-stories ready for dev"
+
 # ── Done ─────────────────────────────────────────────────────
 cat <<EOF
 
