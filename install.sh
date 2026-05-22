@@ -242,13 +242,16 @@ cat <<EOF
   │   Bootstrap complete                     │
   ╰──────────────────────────────────────────╯
 
-  Next steps (manual):
+  Next steps:
     1.  Open 1Password → sign in to your Lola Stories account.
     2.  Open Slack, Notion, Discord, Cursor, Claude Code → sign in.
-    3.  Authenticate Infisical (self-hosted, see Marlin):
+    3.  Authenticate Infisical (self-hosted, ask Marlin for membership):
           infisical login --domain https://infisical.lumitra.co
     4.  Restart your terminal so ~/.zshrc takes effect.
-    5.  Clone the lola-stories repo:
-          gh repo clone Lola-Stories/lola-stories ~/software-dev/lola-stories
+    5.  Verify the Trello CLI:
+          trello doctor
+    6.  First lola-stories dev run:
+          cd ~/software-dev/lola-stories
+          infisical run --env=dev -- pnpm dev
 
 EOF
