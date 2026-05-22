@@ -216,6 +216,14 @@ for cli in trello; do
   ok "Built ${cli}-pp-cli"
 done
 
+# ── lola-stories monorepo ────────────────────────────────────
+LOLA_DIR="$HOME/software-dev/lola-stories"
+if [[ ! -d "$LOLA_DIR/.git" ]]; then
+  say "Cloning lola-stories"
+  gh repo clone Lola-Stories/lola-stories "$LOLA_DIR"
+fi
+ok "lola-stories cloned"
+
 # ── Done ─────────────────────────────────────────────────────
 cat <<EOF
 
