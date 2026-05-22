@@ -19,6 +19,7 @@ brew "tmux"
 brew "tree"
 
 # ── Languages & runtimes ────────────────────────────────────
+brew "go"
 brew "node"
 brew "nvm"
 brew "pnpm"
