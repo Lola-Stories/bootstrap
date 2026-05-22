@@ -122,6 +122,16 @@ say "Installing CLIs and apps from Brewfile (this is the long step)"
 brew bundle install --file="$BOOTSTRAP_DIR/Brewfile" || warn "Some packages may have failed — review output above."
 ok "Brewfile complete"
 
+# ── Colima: ensure Docker daemon is running ──────────────────
+# colima is in the Brewfile but is not started by default. Every later
+# step that depends on Docker needs it. Idempotent: colima status
+# returns 0 only when the VM is already running.
+say "Starting Colima (Docker daemon)"
+if ! colima status >/dev/null 2>&1; then
+  colima start
+fi
+ok "Colima running"
+
 # ── zshrc ────────────────────────────────────────────────────
 say "Linking ~/.zshrc"
 if [[ -f "$HOME/.zshrc" && ! -L "$HOME/.zshrc" ]]; then
