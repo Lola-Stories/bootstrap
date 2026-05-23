@@ -122,6 +122,16 @@ say "Installing CLIs and apps from Brewfile (this is the long step)"
 brew bundle install --file="$BOOTSTRAP_DIR/Brewfile" || warn "Some packages may have failed — review output above."
 ok "Brewfile complete"
 
+# ── Colima: ensure Docker daemon is running ──────────────────
+# colima is in the Brewfile but is not started by default. Every later
+# step that depends on Docker needs it. Idempotent: colima status
+# returns 0 only when the VM is already running.
+say "Starting Colima (Docker daemon)"
+if ! colima status >/dev/null 2>&1; then
+  colima start
+fi
+ok "Colima running"
+
 # ── zshrc ────────────────────────────────────────────────────
 say "Linking ~/.zshrc"
 if [[ -f "$HOME/.zshrc" && ! -L "$HOME/.zshrc" ]]; then
@@ -176,6 +186,55 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 command -v claude >/dev/null 2>&1 && ok "Claude Code installed"
 
+# ── Printing-Press CLIs ──────────────────────────────────────
+# Generated Go CLIs for everyday ops (Trello today; more later). The
+# printing-press generator produces one git repo per CLI, each a private
+# Lola-Stories repo named <cli>-pp-cli. Runs after gh auth so the private
+# clones succeed first try.
+say "Setting up printing-press CLIs"
+
+# (a) Generator binary (idempotent: go install rebuilds if newer)
+if ! command -v printing-press >/dev/null 2>&1; then
+  go install github.com/mvanhorn/cli-printing-press/v4/cmd/printing-press@latest
+fi
+
+# (b) Generator source clone (for the /printing-press skill family)
+CLI_PP_DIR="$HOME/software-dev/cli-printing-press"
+if [[ ! -d "$CLI_PP_DIR/.git" ]]; then
+  git clone git@github.com:mvanhorn/cli-printing-press.git "$CLI_PP_DIR"
+fi
+
+# (c) Clone + build the CLIs we use. Each lands in
+#     ~/printing-press/library/<cli>. Extend the list as we add more.
+mkdir -p "$HOME/printing-press/library"
+for cli in trello; do
+  dest="$HOME/printing-press/library/$cli"
+  if [[ ! -d "$dest/.git" ]]; then
+    git clone "git@github.com:Lola-Stories/${cli}-pp-cli.git" "$dest"
+  fi
+  ( cd "$dest" && go build -o "${cli}-pp-cli" "./cmd/${cli}-pp-cli" )
+  ok "Built ${cli}-pp-cli"
+done
+
+# ── lola-stories monorepo ────────────────────────────────────
+LOLA_DIR="$HOME/software-dev/lola-stories"
+if [[ ! -d "$LOLA_DIR/.git" ]]; then
+  say "Cloning lola-stories"
+  gh repo clone Lola-Stories/lola-stories "$LOLA_DIR"
+fi
+ok "lola-stories cloned"
+
+# ── lola-stories: deps + Prisma client ───────────────────────
+# Both are schema/lockfile-driven and need no Infisical secrets, so they
+# are safe in an unattended bootstrap. They also defuse a DX papercut:
+# a fresh checkout's apps/api tsc fails until the Prisma client exists.
+say "Installing pnpm workspace deps"
+( cd "$LOLA_DIR" && pnpm install --frozen-lockfile )
+
+say "Generating Prisma client"
+( cd "$LOLA_DIR/apps/api" && pnpm prisma generate )
+ok "lola-stories ready for dev"
+
 # ── Done ─────────────────────────────────────────────────────
 cat <<EOF
 
@@ -183,13 +242,16 @@ cat <<EOF
   │   Bootstrap complete                     │
   ╰──────────────────────────────────────────╯
 
-  Next steps (manual):
+  Next steps:
     1.  Open 1Password → sign in to your Lola Stories account.
     2.  Open Slack, Notion, Discord, Cursor, Claude Code → sign in.
-    3.  Authenticate Infisical (self-hosted, see Marlin):
+    3.  Authenticate Infisical (self-hosted, ask Marlin for membership):
           infisical login --domain https://infisical.lumitra.co
     4.  Restart your terminal so ~/.zshrc takes effect.
-    5.  Clone the lola-stories repo:
-          gh repo clone Lola-Stories/lola-stories ~/software-dev/lola-stories
+    5.  Verify the Trello CLI:
+          trello doctor
+    6.  First lola-stories dev run:
+          cd ~/software-dev/lola-stories
+          infisical run --env=dev -- pnpm dev
 
 EOF

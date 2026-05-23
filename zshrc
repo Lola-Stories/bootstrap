@@ -121,3 +121,6 @@ fi
 # ── Local overrides (untracked) ──────────────────────────────
 # Create ~/.zshrc.local for personal tokens and machine-specific config.
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
+# Lola Stories printing-press CLIs: creds injected from Infisical Dotfiles
+alias trello='infisical run --projectId=9af620f0-be34-4a82-859b-0026306eea64 --env=dev -- ~/printing-press/library/trello/trello-pp-cli'
