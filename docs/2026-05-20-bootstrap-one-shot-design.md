@@ -1,7 +1,7 @@
 ---
 title: One-Shot Co-Founder Bootstrap Upgrade
 type: plan
-status: draft
+status: completed
 date: 2026-05-20
 summary: Upgrade Lola-Stories/bootstrap so a co-founder runs one curl-bash command and ends up with a machine that can immediately run trello doctor and (after Infisical login) pnpm dev. Adds printing-press CLIs, Colima ensure-running, lola-stories clone, and pnpm install + prisma generate to the existing bootstrap flow. One PR.
 tags: [bootstrap, infra, printing-press, trello, dx, onboarding]
